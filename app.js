@@ -246,7 +246,7 @@ document.querySelector('.logo').onclick = e => { e.preventDefault(); scrollTo({ 
 document.querySelectorAll('header a.t').forEach(a => a.onclick = e => { e.preventDefault(); $(a.hash.slice(1)).scrollIntoView() });
 addEventListener('resize', () => { if (wide === small()) road() });
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1)), k = h.slice(2);
+  let h = ''; try { h = decodeURIComponent(location.hash.slice(1)) } catch {} const k = h.slice(2);
   if (h.startsWith('b-')) { const b = B.find(b => slug(b.t) === k); if (b) go(b, { hash: false }) } else if (h.startsWith('g-')) { const g = GOALS.find(g => slug(g.t) === k); if (g) go(g.b, { g, hash: false }) }
   else if (h.startsWith('t-')) { const s = new Set((k.match(/.{4}/g) || []).map(x => bySid.get(x)).filter(Boolean)); if (s.size) openGuest(s) }
 }
