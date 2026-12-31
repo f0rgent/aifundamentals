@@ -1,7 +1,7 @@
 {
 // ---- follow step. The first FREE lessons of a course are open (0 = the step comes before lesson 1); everything after them, and all skills, need the follow button. It does not check the follow.
 // Lessons, prompts and install commands live in kit.js, which is loaded only after that, so removing the window opens nothing.
-const GATE = true, FREE = 0, WAIT = 20;
+const GATE = true, FREE = 0, WAIT = 20; // WAIT = seconds the visitor has to spend on X
 const $ = id => document.getElementById(id), T = window.TREE, B = T.branches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -141,11 +141,18 @@ function learn(i) {
 function need(fn, what, i) { if (!open && !(what === 'lesson' && i < FREE)) return gate(fn, what, i); kit().then(fn, () => say('Could not load the lessons. Check your connection and try again')) }
 function gate(fn, what, i) {
   after = fn; const s = what === 'skills', w = what === 'quick', q = w && T.quick[nowT], qb = w && byT(nowT);
-  show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. The follow is all I ask.</p><div class="row"><a class="go" style="flex:1" data-follow href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">Follow @f0rgent</a></div></div>`);
+  show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. The follow is all I ask.</p><p id="fm" role="status" style="font-weight:600;margin-top:14px">${left < WAIT ? `Follow @f0rgent on X and stay there ${Math.ceil(left)} more seconds.` : ''}</p><div class="row"><a class="go" style="flex:1" data-follow href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">Follow @f0rgent</a></div></div>`);
 }
+let left = WAIT, last = 0, was = false;
+const away = () => document.hidden || !document.hasFocus();
+function count() { // the seconds run only while the visitor is on X, in another tab, window or app
+  if (!tick) return; const t = Date.now(); if (was) left -= (t - last) / 1000; last = t; was = away(); const q = D.querySelector('[data-follow]'), m = $('fm');
+  if (left > 0) { if (!was && left < WAIT) { if (q) q.textContent = 'Back to X, press Follow'; if (m) m.textContent = `Not open yet. Follow @f0rgent on X and stay there ${Math.ceil(left)} more seconds.` } return }
+  clearInterval(tick); tick = 0; open = true; save('skilltree.open', true); kit().then(list, () => {}); if (q) q.textContent = 'Continue'; if (m) m.textContent = 'Thank you. Everything is open.';
+}
+for (const n of ['blur', 'focus', 'pagehide', 'pageshow']) addEventListener(n, count); document.addEventListener('visibilitychange', count);
 function follow(a, e) {
-  if (open) { e.preventDefault(); return need(after || (() => D.close())) } if (tick) return e.preventDefault(); let n = WAIT; a.textContent = `Opening in ${n}`;
-  tick = setInterval(() => { const q = D.querySelector('[data-follow]'); if (--n) { if (q) q.textContent = `Opening in ${n}`; return } clearInterval(tick); tick = 0; open = true; save('skilltree.open', true); kit().then(list, () => {}); if (q) q.textContent = 'Continue' }, 1000);
+  if (open) { e.preventDefault(); return need(after || (() => D.close())) } if (tick) return; last = Date.now(); was = false; tick = setInterval(count, 250);
 }
 D.onclick = e => {
   if (e.target === D) return D.close(); const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
