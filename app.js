@@ -151,7 +151,7 @@ addEventListener('keydown', e => { if (lock && e.key === 'Escape') e.preventDefa
 new MutationObserver(hold).observe(document.body, { childList: true });
 let left = WAIT, last = 0, was = false;
 const away = () => document.hidden || !document.hasFocus();
-const SAY = { start: '', early: `Not open yet. Follow @f0rgent, then come back after ${WAIT} seconds.`, no: 'Then follow @f0rgent first. The lessons open after that.' };
+const SAY = { start: '', early: 'Not open yet. Follow @f0rgent, then come back.', no: 'Then follow @f0rgent first. The lessons open after that.' };
 function ask(k) { // the site cannot see the follow, so it asks
   const f = $('fs'); if (!f) return; const m = k === 'sure' ? 'Did you follow @f0rgent?' : SAY[k] || '';
   f.innerHTML = `<p role="status" id="fm" style="font-weight:700;font-size:19px;margin-top:14px">${m}</p><div class="row">` + (k === 'sure' ? '<button class="go" style="flex:1" data-yes>Yes, open</button><button class="btn" style="flex:1" data-no>Not yet</button>'
