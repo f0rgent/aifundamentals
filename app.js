@@ -111,7 +111,8 @@ function courses() {
 
 // ---- lesson window
 const D = $('d'); let after = null, tick = 0, shown = -1;
-const show = h => { if (!D.isConnected) document.body.append(D); D.innerHTML = X + h; D.open || D.showModal(); D.scrollTop = 0 };
+let lock = false; // true while the follow window is up: nothing closes or replaces it
+const show = h => { if (lock) return; if (!D.isConnected) document.body.append(D); D.innerHTML = X + h; D.open || D.showModal(); D.scrollTop = 0 };
 const chats = p => [`https://claude.ai/new?q=${encodeURIComponent(p)}`, `https://chatgpt.com/?q=${encodeURIComponent(p)}`];
 function lesson(i) {
   if (!K || (!open && i >= FREE)) return need(() => lesson(i), 'lesson', i);
@@ -140,25 +141,35 @@ function learn(i) {
 // ---- the follow step
 function need(fn, what, i) { if (!open && !(what === 'lesson' && i < FREE)) return gate(fn, what, i); kit().then(fn, () => say('Could not load the lessons. Check your connection and try again')) }
 function gate(fn, what, i) {
-  after = fn; const s = what === 'skills', w = what === 'quick', q = w && T.quick[nowT], qb = w && byT(nowT);
-  show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. The follow is all I ask.</p><p id="fm" role="status" style="font-weight:600;margin-top:14px">${left < WAIT ? `Follow @f0rgent on X and stay there ${Math.ceil(left)} more seconds.` : ''}</p><div class="row"><a class="go" style="flex:1" data-follow href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">Follow @f0rgent</a></div></div>`);
+  lock = false; after = fn; const s = what === 'skills', w = what === 'quick', q = w && T.quick[nowT], qb = w && byT(nowT);
+  show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. The follow is all I ask.</p><div id="fs"></div></div>`);
+  D.querySelector('.xx').style.display = 'none'; lock = true; ask('start');
 }
+function hold() { if (!lock || (D.isConnected && D.open)) return; if (!D.isConnected) { D.removeAttribute('open'); document.body.append(D) } D.open || D.showModal() }
+D.addEventListener('cancel', e => { if (lock) e.preventDefault() }); D.addEventListener('close', hold);
+addEventListener('keydown', e => { if (lock && e.key === 'Escape') e.preventDefault() }, true);
+new MutationObserver(hold).observe(document.body, { childList: true });
 let left = WAIT, last = 0, was = false;
 const away = () => document.hidden || !document.hasFocus();
+const SAY = { start: '', early: `Not open yet. Follow @f0rgent, then come back after ${WAIT} seconds.`, no: 'Then follow @f0rgent first. The lessons open after that.' };
+function ask(k) { // the site cannot see the follow, so it asks
+  const f = $('fs'); if (!f) return; const m = k === 'sure' ? 'Did you follow @f0rgent?' : SAY[k] || '';
+  f.innerHTML = `<p role="status" id="fm" style="font-weight:700;font-size:19px;margin-top:14px">${m}</p><div class="row">` + (k === 'sure' ? '<button class="go" style="flex:1" data-yes>Yes, open</button><button class="btn" style="flex:1" data-no>Not yet</button>'
+    : `<a class="go" style="flex:1" data-follow href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">${k && k !== 'start' ? 'Open X and follow' : 'Follow @f0rgent'}</a>`) + '</div>'; f.querySelector('a,button').focus({ preventScroll: true });
+}
 function count() { // the seconds run only while the visitor is on X, in another tab, window or app
-  if (!tick) return; const t = Date.now(); if (was) left -= (t - last) / 1000; last = t; was = away(); const q = D.querySelector('[data-follow]'), m = $('fm');
-  if (left > 0) { if (!was && left < WAIT) { if (q) q.textContent = 'Back to X, press Follow'; if (m) m.textContent = `Not open yet. Follow @f0rgent on X and stay there ${Math.ceil(left)} more seconds.` } return }
-  clearInterval(tick); tick = 0; open = true; save('skilltree.open', true); kit().then(list, () => {}); if (q) q.textContent = 'Continue'; if (m) m.textContent = 'Thank you. Everything is open.';
+  if (!tick) return; const t = Date.now(), back = was && !away(); if (was) left -= (t - last) / 1000; last = t; was = away();
+  if (left <= 0) { stop(); ask('sure') } else if (back) { stop(); ask('early') } // back too early: the full wait starts again
 }
+const stop = () => { clearInterval(tick); tick = 0; left = WAIT; was = false };
 for (const n of ['blur', 'focus', 'pagehide', 'pageshow']) addEventListener(n, count); document.addEventListener('visibilitychange', count);
-function follow(a, e) {
-  if (open) { e.preventDefault(); return need(after || (() => D.close())) } if (tick) return; last = Date.now(); was = false; tick = setInterval(count, 250);
-}
+function follow() { if (tick) return; last = Date.now(); was = false; tick = setInterval(count, 250) }
+function unlock() { open = true; lock = false; save('skilltree.open', true); const x = D.querySelector('.xx'); if (x) x.style.display = ''; kit().then(list, () => {}); need(after || (() => D.close())) }
 D.onclick = e => {
-  if (e.target === D) return D.close(); const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
+  if (e.target === D) return lock || D.close(); const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if ('qc' in d || d.qa) { const n = nowT; if (!open || !K) { e.preventDefault(); return need(() => now(n), 'quick') } if (d.qa) t.href = chats(quick())[d.qa === 'gpt' ? 1 : 0]; return copy(quick(), 'Prompt copied. Paste it into any AI chat') }
   if ('les1' in d) { const b = byT(nowT); if (cur !== b) go(b); return lesson(next(b)) } if (d.pace) return plan(d.pace);
-  if ('x' in d) D.close(); else if ('follow' in d) follow(t, e);
+  if ('x' in d) D.close(); else if ('follow' in d) follow(); else if ('yes' in d) unlock(); else if ('no' in d) ask('no');
   else if ('cl' in d || 'also' in d) { copy(K.lessonPrompt(cur.c, shown, me), 'cl' in d ? 'Lesson copied. Paste it into any AI chat' : 'Lesson copied too, in case the chat opens empty') }
   else if ('ok' in d) learn(shown); else if (d.nx) lesson(+d.nx); else if ('test' in d) copy(K.testPrompt(cur.c, shown, me), 'Test copied. Paste it into any AI chat');
   else if (d.b) { D.close(); go(B[d.b], { top: true }) } else if ('share' in d) share(); else if ('allc' in d) copy($('cmd').textContent, 'Install list copied');
