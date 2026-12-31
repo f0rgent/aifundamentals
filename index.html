@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Fundamentals</title>
+<meta name="claude:search" content="Free AI courses and a skill tree in one page. A big tree has 32 branches: flowers are lessons, each a prompt you copy into your own AI chat to be taught live, and leaves are open-source AI skills and tools to install. Pick a goal for a numbered route, mark what you learned, copy install lists and share your tree. Black tree on red. Also: AI roadmap, skill map, tech tree.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="32 free courses you take inside your own AI, plus open-source skills and tools, on one tree.">
+<link rel="canonical" href="https://aifundamentals.study/"><meta property="og:url" content="https://aifundamentals.study/"><meta property="og:title" content="AI Fundamentals"><meta property="og:description" content="32 free courses you take inside your own AI, plus open-source skills and tools, on one tree.">
+<meta property="og:image" content="https://aifundamentals.study/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@f0rgent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23d8231a'/%3E%3Cpath d='M12 3c5 5 6 11 0 18C6 14 7 8 12 3Z' fill='%23fff3df'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d8231a;--dk:#7d0f0a;--ink:#120504;--cream:#fff3df;--mute:#cdb6a6;--line:#3a1d19}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--cream);color-scheme:dark;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+#sky{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+h1,h2{font-family:Anybody,"Arial Black",sans-serif;font-weight:850;line-height:1;margin:0;letter-spacing:-.02em}
+header{position:fixed;left:28px;top:24px;width:min(330px,calc(100vw - 56px));pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:clamp(34px,3.3vw,46px)}
+header p{margin:12px 0 16px;max-width:30ch;font-weight:500}
+.find{display:block;width:100%;height:48px;border:0;border-radius:10px;background:var(--ink);padding:0 16px;font-size:16px}
+.find::placeholder{color:var(--mute);opacity:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);display:flex;align-items:center;gap:4px;padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
+#limbs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav button{min-height:44px;padding:0 14px;border-radius:9px;white-space:nowrap;font-weight:600;flex:none}
+nav button:hover,nav button[aria-pressed=true]{background:var(--line)}
+nav #mine,.go{background:var(--cream);color:var(--ink)}
+nav #mine:hover{background:#fff}
+aside{position:fixed;right:0;top:0;bottom:62px;width:min(430px,100vw);background:var(--ink);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+aside.on{transform:none;visibility:visible}
+.top{padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.top h2{font-size:30px;padding-right:54px;overflow-wrap:anywhere}
+.top p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:9px;font-size:24px;line-height:1}
+.x:hover{background:var(--line)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cream);transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:9px;font-weight:600;background:var(--line);display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:#54302a}.btn.go{background:var(--cream);color:var(--ink)}.btn.go:hover{background:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+ul{list-style:none;margin:0;padding:0 0 30px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.sec{padding:18px 22px 4px;font-weight:700}
+li.s{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:12px 22px 12px 14px;border-bottom:1px solid var(--line)}
+li.flash{background:#2b110d}
+.leaf{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.leaf:hover{background:var(--line)}
+.leaf svg{width:28px;fill:var(--dk);stroke:#c4483e;stroke-width:1.2;transition:transform .25s}
+.leaf[aria-pressed=true] svg{fill:var(--cream);stroke:var(--cream);transform:rotate(-14deg) scale(1.12)}
+li b{overflow-wrap:anywhere}li p{margin:2px 0 6px;color:var(--mute);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;align-items:center}
+.meta button,.meta a{min-height:36px;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center}
+.meta span{color:var(--mute)}
+pre{margin:14px 22px;padding:14px;background:#000;border-radius:9px;font:13px/1.6 ui-monospace,Menlo,monospace;overflow:auto;max-height:34vh;white-space:pre}
+#tip{position:fixed;pointer-events:none;background:var(--ink);padding:8px 12px;border-radius:8px;max-width:260px;font-size:14px;line-height:1.35;opacity:0;z-index:4}
+#tip b{display:block}
+dialog{border:0;border-radius:18px;background:var(--cream);color:var(--ink);padding:30px;width:min(430px,calc(100vw - 32px))}
+dialog::backdrop{background:#120504b8}
+dialog h2{font-size:34px}dialog p{margin:14px 0 20px}
+dialog .btn{background:var(--ink);color:var(--cream);width:100%;justify-content:center;min-height:52px}
+dialog .btn:hover{background:#000}
+#share{width:min(620px,calc(100vw - 32px))}#share p{margin:12px 0 0;font-size:14px}#share img{width:100%;display:block;border-radius:10px;margin-top:16px}#share .btn{width:auto;flex:1 1 150px;min-height:48px;white-space:nowrap}
+#quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#quick button{min-height:44px;padding:0 14px;border-radius:9px;background:var(--dk);font-weight:600}#quick button:hover{background:var(--ink)}
+.tools{display:flex;gap:8px;margin-top:12px}select{min-height:44px;border:0;border-radius:9px;background:var(--line);padding:0 12px;font-size:16px;font-weight:500;max-width:100%}
+.nm{color:var(--cream)}.leaf[data-fruit] svg{fill:#ffc33d!important;stroke:#ffc33d!important}
+.box{padding:8px 22px 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}.box pre{margin:6px 0 0;width:100%}.box p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+.goals button{width:100%;text-align:left;padding:15px 22px;border-bottom:1px solid var(--line);display:grid}.goals button:hover{background:#2b110d}.goals b{font-size:19px}.goals span,.goals small{color:var(--mute);font-size:15px}
+.lang{flex:1;min-height:44px;border:0;border-radius:9px;background:var(--line);padding:0 12px;font-size:16px}.lang::placeholder{color:var(--mute);opacity:1}
+.tabs .btn[aria-pressed=true]{background:var(--cream);color:var(--ink)}.how{padding:16px 22px;color:var(--mute);border-bottom:1px solid var(--line)}.ends{padding:18px 22px}
+.les .row{margin:10px 0 2px}.les .btn{padding:0 13px}.fl .p{fill:#ffa58c}.fl .c{fill:var(--dk)}.fl svg{stroke:none!important}.fl[aria-pressed=true] .p{fill:var(--cream)}.fl[aria-pressed=true] .c{fill:#ffc33d}
+dialog .later{width:100%;min-height:44px;margin-top:6px;font-weight:600}
+#say{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-weight:600;padding:10px 16px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5;max-width:calc(100vw - 32px)}
+#say.on{opacity:1}
+@media(max-width:760px){
+ header{left:16px;top:16px;width:calc(100vw - 32px)}h1{font-size:32px}header p{margin:8px 0 12px;max-width:none;font-size:15px}
+ #quick,#snd{display:none}nav{padding-inline:10px}nav button{padding:0 12px}
+ aside{top:36%;width:100%;border-radius:18px 18px 0 0;transform:translateY(110%)}
+ .top{padding:18px 18px 12px}.top h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="sky" tabindex="0" role="img" aria-label="A tree. Every branch is a field and every leaf is a skill. Use the buttons at the bottom to open branches."></canvas>
+<header id="head"><h1>AI Fundamentals</h1><p id="lead"></p>
+<input class="find" id="find" type="search" placeholder="Find a lesson, skill or tool" aria-label="Find a lesson, skill or tool" autocomplete="off"><div id="quick"></div></header>
+<aside id="side" aria-label="Branch details"></aside>
+<nav aria-label="Limbs"><div id="limbs"></div><button id="goals">Goals</button><button id="snd"></button><button id="mine"></button></nav>
+<datalist id="langs"><option>English<option>Українська<option>Español<option>Português<option>Deutsch<option>Français<option>Polski<option>हिन्दी<option>日本語</datalist><div id="tip"></div><div id="say" role="status"></div>
+<dialog id="gate"><h2>The tree is free</h2><p>All I ask in return is a follow on X, then the branches open.</p>
+<a class="btn" id="follow" href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">Follow @f0rgent</a>
+<button class="later" id="later">Back to the tree</button></dialog>
+<dialog id="share"><h2>Share my tree</h2><img id="shot" alt="Picture of your lit tree">
+<div class="row"><button class="btn" id="link">Copy link to my tree</button><a class="btn" id="tweet" target="_blank" rel="noopener">Post on X</a><a class="btn" id="get" download="my-skill-tree.png">Save picture</a></div>
+<p>If saving is blocked, right-click the picture, or press and hold it.</p><button class="later" id="done">Done</button></dialog>
+<script src="data.js"></script><script src="paths.js"></script><script src="courses.js"></script><script src="prompts.js"></script><script src="tree.js"></script>
+</body></html>

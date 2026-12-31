@@ -1,0 +1,86 @@
+// Goals: title, one line, then steps [branch, exact name in data.js, why]. Checked on load; unknown names are skipped.
+window.GOALS = [
+["Ship my first app", "From a vague idea to something people can open.", [
+ ["Dev workflow","brainstorming","Say what you want before any code exists"],
+ ["Dev workflow","writing-plans","Turn the idea into small steps"],
+ ["Start here","frontend-design","Make it look designed"],
+ ["Dev stacks","supabase","Add logins and a database"],
+ ["Security","ship-ready-skills (55 skills)","Check keys, access and backups"],
+ ["Dev stacks","deploy-to-vercel","Put it online"]]],
+["Grow on X", "Posts in your own voice that people stop for.", [
+ ["SMM","dna-extractor","Capture how you really write"],
+ ["SMM","x-reach (ours)","Learn the post shapes that travel"],
+ ["SMM","viral-hook-creator","Work on the first line"],
+ ["Copywriting","humanizer","Take out the AI tone"],
+ ["SMM","tweet-draft-reviewer","Get a second opinion before posting"],
+ ["SMM","comment-mining / trend-discovery","Find the next topic in replies"]]],
+["Make videos", "Explainers, promos and shorts written as code.", [
+ ["Video","hyperframes","Start here: HTML that renders to video"],
+ ["Video","motion-design","Learn how things should move"],
+ ["Video","remotion-captions","Add captions"],
+ ["Voice","edge-tts","Give it a voice"],
+ ["Video","soundza","Add sound effects and music"],
+ ["Video","frame-critic (ours)","Check the frames before you publish"]]],
+["Find a job", "Better applications without writing each from zero.", [
+ ["Jobs","resume-matcher","See how your CV fits a posting"],
+ ["Jobs","resume-engineering","Rebuild the CV"],
+ ["Jobs","job-search / evaluate-job-fit","Score openings before you apply"],
+ ["SMM","linkedin-content / -strategy / -engagement / -profile / -analytics","Fix the LinkedIn profile"],
+ ["Research","deep-research","Read up on the company"],
+ ["Jobs","career-ops","Keep the whole search in one place"]]],
+["Get found on Google and in AI", "Search traffic, plus being quoted by chatbots.", [
+ ["SEO","seo-audit","Find what is broken"],
+ ["SEO","keyword-research","Choose what to be found for"],
+ ["SEO","seo-content / seo-content-brief","Plan the page"],
+ ["SEO","schema","Label it for machines"],
+ ["SEO","geo-citability","Make it easy for AI to quote"],
+ ["SEO","link-building","Earn links"]]],
+["Run AI at home", "Private models on your own computer.", [
+ ["Local AI","ollama","Run your first local model"],
+ ["Local AI","open-webui","Give it a chat window"],
+ ["Local AI","anything-llm","Let it read your documents"],
+ ["Voice","faster-whisper","Turn speech into text"],
+ ["AI agents","inference-optimisation","Make it faster"],
+ ["Training","unsloth","Fine-tune a model of your own"]]],
+["Build AI agents", "Agents that finish the job and can be tested.", [
+ ["Learn AI","ai-agents-for-beginners","Get the basics"],
+ ["AI agents","context-engineering","Give the agent the right context"],
+ ["AI agents","tool-design","Design tools it can use"],
+ ["AI agents","multi-agent-patterns","Split the work"],
+ ["AI agents","error-analysis","See where it fails"],
+ ["AI agents","write-judge-prompt","Test it automatically"]]],
+["Make a game", "From a first idea to a playable build.", [
+ ["Game studio","awesome-gamedev-agent-skills (83 skills)","Pick an engine and a genre"],
+ ["Game studio","Three.js (app)","Or build it for the browser"],
+ ["Game studio","rigby2d","Animate 2D characters"],
+ ["Game studio","MCP for Blender (app)","Model in 3D"],
+ ["Game studio","acestep","Compose the music"],
+ ["Game studio","jsfxr (app)","Make the beeps and booms"]]],
+["Write a book", "A long story that stays consistent.", [
+ ["Stories","story-skills (25 skills)","Plan plot, cast and chapters"],
+ ["Stories","creative-writing-skills (56 skills)","Draft, then ask a cold reader"],
+ ["Copywriting","voice-extractor","Keep one voice"],
+ ["Copywriting","copy-editing","Edit line by line"],
+ ["Docs","docx","Export a clean manuscript"]]],
+["Tame office work", "Documents, tables and decks from plain words.", [
+ ["Docs","docx","Write documents"],
+ ["Docs","xlsx","Build spreadsheets"],
+ ["Docs","pptx","Make decks"],
+ ["Docs","pdf","Read and fill PDFs"],
+ ["Docs","csv-data-summarizer (1 skill)","Understand a table fast"],
+ ["Copywriting","internal-comms","Write updates people read"]]],
+["Launch a product", "Offer, page, launch day and the first emails.", [
+ ["Marketing","customer-research","Learn what people want"],
+ ["Marketing","offers","Shape the offer"],
+ ["Marketing","pricing","Set the price"],
+ ["UGC & Ads","landing-page-generator","Build the page"],
+ ["Marketing","launch","Plan launch day"],
+ ["Marketing","emails","Follow up by email"]]],
+["Learn how AI works", "From zero to training a small model.", [
+ ["Learn AI","AI-For-Beginners","Start with the basics"],
+ ["Learn AI","Prompt-Engineering-Guide","Ask better"],
+ ["Research","claude-teacher (17 skills)","Get a tutor that quizzes you"],
+ ["Learn AI","ML-For-Beginners","Learn classic machine learning"],
+ ["Learn AI","LLMs-from-scratch","Build a language model yourself"],
+ ["Learn AI","llm-course","Go deeper"]]]
+];
