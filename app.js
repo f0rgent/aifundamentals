@@ -113,13 +113,16 @@ function courses() {
 const D = $('d'); let after = null, tick = 0, shown = -1;
 let lock = false; // true while the follow window is up: nothing closes or replaces it
 const show = h => { if (lock) return; if (!D.isConnected) document.body.append(D); D.innerHTML = X + h; D.open || D.showModal(); D.scrollTop = 0 };
-const chats = p => [`https://claude.ai/new?q=${encodeURIComponent(p)}`, `https://chatgpt.com/?q=${encodeURIComponent(p)}`];
+// Gemini takes no prompt from a link, so there the visitor pastes the copied one
+const CHATS = { claude: ['Claude', 'https://claude.ai/new', '?q='], gpt: ['ChatGPT', 'https://chatgpt.com/', '?q='], grok: ['Grok', 'https://grok.com/', '?q='], gemini: ['Gemini', 'https://gemini.google.com/app'] };
+const chat = (k, p) => CHATS[k][1] + (p && CHATS[k][2] ? CHATS[k][2] + encodeURIComponent(p) : '');
+const openIn = (attr, p) => `<p class="oi">Open in</p><div class="ai">${Object.keys(CHATS).map(k => `<a class="btn" ${attr}="${k}" href="${esc(chat(k, p))}" target="_blank" rel="noopener" aria-label="Open in ${CHATS[k][0]}">${CHATS[k][0]}</a>`).join('')}</div>`;
 function lesson(i) {
   if (!K || (!open && i >= FREE)) return need(() => lesson(i), 'lesson', i);
-  const x = K.lessonParts(cur.c, i), k = cur.t + '|' + i, ok = learned.has(k), [cl, gp] = chats(K.lessonPrompt(cur.c, i, me)); shown = i;
+  const x = K.lessonParts(cur.c, i), k = cur.t + '|' + i, ok = learned.has(k); shown = i;
   show(`<div class="hd">${artSvg(cur.art[i + 1])}<div><p>${esc(cur.c.name)}, lesson ${i + 1} of 6</p><h2>${esc(x.t)}</h2></div></div><div class="bd"><p><b>You make:</b> ${esc(x.make)}.</p><p class="mu"><b>You learn:</b> ${esc(x.ideas)}.</p>
 <div class="two"><select id="level" aria-label="My level"><option value="new">I am new to this</option><option value="some">I have tried it</option><option value="pro">I do it at work</option></select><input id="lang" maxlength="40" aria-label="Teach me in this language" placeholder="Teach me in any language" list="langs" value="${esc(me.lang)}"></div>
-<div class="row"><button class="go" data-cl>Copy lesson</button><a class="btn" data-also href="${esc(cl)}" target="_blank" rel="noopener">Open in Claude</a><a class="btn" data-also href="${esc(gp)}" target="_blank" rel="noopener">Open in ChatGPT</a></div>
+<div class="row"><button class="go" style="flex:1" data-cl>Copy lesson</button></div>${openIn('data-also', K.lessonPrompt(cur.c, i, me))}
 <p class="mu" style="margin-top:12px">Paste it into any AI chat and answer its questions. The AI teaches you there, using your own situation.</p>${cur.c.warn ? '<p class="mu">Education only. It does not replace a licensed professional.</p>' : ''}
 <div class="row"><button class="btn" data-ok>${ok ? 'Learned. Undo' : 'I learned it'}</button>${i < 5 ? `<button class="btn" data-nx="${i + 1}">Next lesson</button>` : ''}</div><div class="row lk"><button class="tl" data-test>Copy a test on this lesson</button></div></div>`);
   $('level').value = me.level; $('level').onchange = $('lang').onchange = () => { me.level = $('level').value; me.lang = $('lang').value.replace(/[^\p{L}\p{N} ()-]/gu, '').trim(); save('skilltree.me', me); const y = D.scrollTop, a = document.activeElement?.id; lesson(i); D.scrollTop = y; $(a)?.focus() };
@@ -129,7 +132,7 @@ let nowT = '', have = {};
 function now(t) {
   nowT = t; const [, title, give, got, out] = T.quick[t], b = byT(t), art = b ? b.art[0] : 'tv';
   show(`<div class="hd">${artSvg(art)}<div>${b ? `<p>${esc(b.c.name)}</p>` : ''}<h2>${esc(title)}</h2></div></div><div class="bd"><div class="nw"><div><h3>You give</h3><ul>${give.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="ex"><h3>You get</h3><b>${esc(got)}</b><ul>${out.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div><p class="mu sm">An example written with Claude. Yours will differ.</p>
-<label class="lb" for="have1">Your turn. What do you have?</label><textarea id="have1" rows="3" maxlength="1500" placeholder="${esc(give.join(', '))}">${esc(have[t] || '')}</textarea><div class="row"><button class="go" data-qc>Copy my prompt</button><a class="btn" data-qa="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a><a class="btn" data-qa="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a></div>${b ? '<div class="row lk"><button class="tl" data-les1>Learn it in 6 lessons</button></div>' : ''}</div>`);
+<label class="lb" for="have1">Your turn. What do you have?</label><textarea id="have1" rows="3" maxlength="1500" placeholder="${esc(give.join(', '))}">${esc(have[t] || '')}</textarea><div class="row"><button class="go" style="flex:1" data-qc>Copy my prompt</button></div>${openIn('data-qa', '')}${b ? '<div class="row lk"><button class="tl" data-les1>Learn it in 6 lessons</button></div>' : ''}</div>`);
   $('have1').oninput = e => have[t] = e.target.value;
 }
 const quick = () => K.quickPrompt(byT(nowT)?.c, K.quick[nowT], (have[nowT] || '').trim(), me);
@@ -167,10 +170,10 @@ function follow() { if (tick) return; last = Date.now(); was = false; tick = set
 function unlock() { open = true; lock = false; save('skilltree.open', true); const x = D.querySelector('.xx'); if (x) x.style.display = ''; kit().then(list, () => {}); need(after || (() => D.close())) }
 D.onclick = e => {
   if (e.target === D) return lock || D.close(); const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
-  if ('qc' in d || d.qa) { const n = nowT; if (!open || !K) { e.preventDefault(); return need(() => now(n), 'quick') } if (d.qa) t.href = chats(quick())[d.qa === 'gpt' ? 1 : 0]; return copy(quick(), 'Prompt copied. Paste it into any AI chat') }
+  if ('qc' in d || d.qa) { const n = nowT; if (!open || !K) { e.preventDefault(); return need(() => now(n), 'quick') } if (d.qa) t.href = chat(d.qa, quick()); return copy(quick(), d.qa === 'gemini' ? 'Prompt copied. Paste it into Gemini' : 'Prompt copied. Paste it into any AI chat') }
   if ('les1' in d) { const b = byT(nowT); if (cur !== b) go(b); return lesson(next(b)) } if (d.pace) return plan(d.pace);
   if ('x' in d) D.close(); else if ('follow' in d) follow(); else if ('yes' in d) unlock(); else if ('no' in d) ask('no');
-  else if ('cl' in d || 'also' in d) { copy(K.lessonPrompt(cur.c, shown, me), 'cl' in d ? 'Lesson copied. Paste it into any AI chat' : 'Lesson copied too, in case the chat opens empty') }
+  else if ('cl' in d || 'also' in d) { copy(K.lessonPrompt(cur.c, shown, me), 'cl' in d ? 'Lesson copied. Paste it into any AI chat' : d.also === 'gemini' ? 'Lesson copied. Paste it into Gemini' : 'Lesson copied too, in case the chat opens empty') }
   else if ('ok' in d) learn(shown); else if (d.nx) lesson(+d.nx); else if ('test' in d) copy(K.testPrompt(cur.c, shown, me), 'Test copied. Paste it into any AI chat');
   else if (d.b) { D.close(); go(B[d.b], { top: true }) } else if ('share' in d) share(); else if ('allc' in d) copy($('cmd').textContent, 'Install list copied');
   else if ('snd' in d) { soundOn = !soundOn; save('skilltree.sound', soundOn); t.textContent = soundOn ? 'Sound is on' : 'Sound is off'; pluck(true) }
