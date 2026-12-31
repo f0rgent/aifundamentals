@@ -8,7 +8,7 @@ const RULES = p => `RULES
 - Never invent facts, sources, numbers or quotes. Mark made-up examples as examples.
 - Tools, prices and laws change. If you are not sure something is current, say so and tell me where to check.`;
 const LEVELS = { new: 'I am new to this. Assume I know nothing until I show otherwise.', some: 'I have tried this a little. Skip what I already show I know.', pro: 'I do this at work. Go fast, use hard cases and challenge my habits.' };
-const an = w => /^([aeiou]|SEO)/i.test(w) ? 'an' : 'a';
+const an = w => /^([aeiou]|SEO|SMM)/i.test(w) && !/^(UGC|UX|UI|uni|use|one)/i.test(w) ? 'an' : 'a';
 function lessonParts(c, i) {
   const [t, ideas, trap, make] = c.l[i].split('|');
   return { t, ideas, trap, make, about: `Course: ${c.name}. By the end of it I should be able to ${c.end}.
