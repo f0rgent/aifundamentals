@@ -1,7 +1,7 @@
 {
 // ---- follow step. The first FREE lessons of a course are open (0 = the step comes before lesson 1); everything after them, and all skills, need the follow button. It does not check the follow.
 // Lessons, prompts and install commands live in kit.js, which is loaded only after that, so removing the window opens nothing.
-const GATE = true, FREE = 0, WAIT = 5;
+const GATE = true, FREE = 0, WAIT = 20;
 const $ = id => document.getElementById(id), T = window.TREE, B = T.branches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
