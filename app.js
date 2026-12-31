@@ -1,7 +1,7 @@
 {
 // ---- follow step. The first FREE lessons of a course are open (0 = the step comes before lesson 1); everything after them, and all skills, need the follow button. It does not check the follow.
 // Lessons, prompts and install commands live in kit.js, which is loaded only after that, so removing the window opens nothing.
-const GATE = true, FREE = 0, WAIT = 20; // WAIT = seconds the visitor has to spend on X
+const GATE = true, FREE = 0, WAIT = 10; // WAIT = seconds from the follow button to the question
 const $ = id => document.getElementById(id), T = window.TREE, B = T.branches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -110,7 +110,7 @@ function courses() {
 }
 
 // ---- lesson window
-const D = $('d'); let after = null, tick = 0, shown = -1;
+const D = $('d'); let after = null, shown = -1;
 let lock = false; // true while the follow window is up: nothing closes or replaces it
 const show = h => { if (lock) return; if (!D.isConnected) document.body.append(D); D.innerHTML = X + h; D.open || D.showModal(); D.scrollTop = 0 };
 // Gemini takes no prompt from a link, so there the visitor pastes the copied one
@@ -146,33 +146,35 @@ function need(fn, what, i) { if (!open && !(what === 'lesson' && i < FREE)) retu
 function gate(fn, what, i) {
   lock = false; after = fn; const s = what === 'skills', w = what === 'quick', q = w && T.quick[nowT], qb = w && byT(nowT);
   show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. The follow is all I ask.</p><div id="fs"></div></div>`);
-  D.querySelector('.xx').style.display = 'none'; lock = true; ask('start');
+  D.querySelector('.xx').style.display = 'none'; lock = true; ask('start'); if (went) { run(); count() }
 }
 function hold() { if (!lock || (D.isConnected && D.open)) return; if (!D.isConnected) { D.removeAttribute('open'); document.body.append(D) } D.open || D.showModal() }
 D.addEventListener('cancel', e => { if (lock) e.preventDefault() }); D.addEventListener('close', hold);
 addEventListener('keydown', e => { if (lock && e.key === 'Escape') e.preventDefault() }, true);
 new MutationObserver(hold).observe(document.body, { childList: true });
-let left = WAIT, last = 0, was = false;
+let went = load('skilltree.went', null), said = '', tick = 0; if (!went || typeof went.at !== 'number') went = null; // went = { at: when Follow was pressed, seen: the visitor left for X }; kept over a reload
 const away = () => document.hidden || !document.hasFocus();
-const SAY = { start: '', early: 'Not open yet. Follow @f0rgent, then come back.', no: 'Then follow @f0rgent first. The lessons open after that.' };
+const SAY = { start: '', wait: 'Almost there. Stay here for a moment.', no: 'Then follow @f0rgent first. The lessons open after that.' };
 function ask(k) { // the site cannot see the follow, so it asks
-  const f = $('fs'); if (!f) return; const m = k === 'sure' ? 'Did you follow @f0rgent?' : SAY[k] || '';
+  said = k; const f = $('fs'); if (!f) return; const m = k === 'sure' ? 'Did you follow @f0rgent?' : SAY[k] || '';
   f.innerHTML = `<p role="status" id="fm" style="font-weight:700;font-size:19px;margin-top:14px">${m}</p><div class="row">` + (k === 'sure' ? '<button class="go" style="flex:1" data-yes>Yes, open</button><button class="btn" style="flex:1" data-no>Not yet</button>'
     : `<a class="go" style="flex:1" data-follow href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">${k && k !== 'start' ? 'Open X and follow' : 'Follow @f0rgent'}</a>`) + '</div>'; f.querySelector('a,button').focus({ preventScroll: true });
 }
-function count() { // the seconds run only while the visitor is on X, in another tab, window or app
-  if (!tick) return; const t = Date.now(), back = was && !away(); if (was) left -= (t - last) / 1000; last = t; was = away();
-  if (left <= 0) { stop(); ask('sure') } else if (back) { stop(); ask('early') } // back too early: the full wait starts again
+function count(e) { // once the visitor has been on X the clock never stops or restarts, here or there
+  if (!went || open) return; if (!went.seen && (away() || (e && e.type === 'pagehide'))) { went.seen = true; save('skilltree.went', went) }
+  const s = Math.abs(Date.now() - went.at) / 1000;
+  if (s >= (went.seen ? WAIT : WAIT * 2)) { stop(); if (said !== 'sure') ask('sure') } // some in-app browsers never tell that the visitor left: ask a little later
+  else if ((went.seen || s >= WAIT) && !away() && said !== 'wait') ask('wait');
 }
-const stop = () => { clearInterval(tick); tick = 0; left = WAIT; was = false };
+const stop = () => { clearInterval(tick); tick = 0 }, run = () => { tick = tick || setInterval(count, 250) };
 for (const n of ['blur', 'focus', 'pagehide', 'pageshow']) addEventListener(n, count); document.addEventListener('visibilitychange', count);
-function follow() { if (tick) return; last = Date.now(); was = false; tick = setInterval(count, 250) }
+function follow() { if (!went) { went = { at: Date.now(), seen: false }; save('skilltree.went', went) } run() }
 function unlock() { open = true; lock = false; save('skilltree.open', true); const x = D.querySelector('.xx'); if (x) x.style.display = ''; kit().then(list, () => {}); need(after || (() => D.close())) }
 D.onclick = e => {
   if (e.target === D) return lock || D.close(); const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if ('qc' in d || d.qa) { const n = nowT; if (!open || !K) { e.preventDefault(); return need(() => now(n), 'quick') } if (d.qa) t.href = chat(d.qa, quick()); return copy(quick(), d.qa === 'gemini' ? 'Prompt copied. Paste it into Gemini' : 'Prompt copied. Paste it into any AI chat') }
   if ('les1' in d) { const b = byT(nowT); if (cur !== b) go(b); return lesson(next(b)) } if (d.pace) return plan(d.pace);
-  if ('x' in d) D.close(); else if ('follow' in d) follow(); else if ('yes' in d) unlock(); else if ('no' in d) ask('no');
+  if ('x' in d) D.close(); else if ('follow' in d) follow(); else if ('yes' in d) unlock(); else if ('no' in d) { stop(); went = null; save('skilltree.went', null); ask('no') }
   else if ('cl' in d || 'also' in d) { copy(K.lessonPrompt(cur.c, shown, me), 'cl' in d ? 'Lesson copied. Paste it into any AI chat' : d.also === 'gemini' ? 'Lesson copied. Paste it into Gemini' : 'Lesson copied too, in case the chat opens empty') }
   else if ('ok' in d) learn(shown); else if (d.nx) lesson(+d.nx); else if ('test' in d) copy(K.testPrompt(cur.c, shown, me), 'Test copied. Paste it into any AI chat');
   else if (d.b) { D.close(); go(B[d.b], { top: true }) } else if ('share' in d) share(); else if ('allc' in d) copy($('cmd').textContent, 'Install list copied');
