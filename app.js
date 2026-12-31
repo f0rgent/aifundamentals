@@ -46,7 +46,7 @@ function match(q) {
 
 // ---- the road
 const WIDE = { w: 1360, h: 434, d: 'M-400 330C-160 330 40 200 180 200S300 340 400 340 510 180 610 180 730 330 830 330 940 170 1040 170 1130 300 1230 300 1400 210 1760 210', p: [[180, 200], [400, 340], [610, 180], [830, 330], [1040, 170], [1230, 300]] };
-const TALL = { w: 390, h: 1010, d: 'M-60 60C-20 150 40 140 106 140S330 200 284 290 60 370 106 452 330 520 284 612 60 690 106 774 330 850 284 934 200 1000 195 1080', p: [[106, 140], [284, 290], [106, 452], [284, 612], [106, 774], [284, 934]] };
+const TALL = { w: 390, h: 486, d: 'M-60 60C-30 98 30 104 106 104H284C390 104 390 264 284 264H106C0 264 0 424 106 424H284C340 424 390 440 450 486', p: [[106, 104], [284, 104], [284, 264], [106, 264], [106, 424], [284, 424]] }; // phones: three rows, so all six lessons fit one screen
 const TICK = '<svg viewBox="0 0 20 20" fill="none" stroke="#10233c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5l5 5 9-11"/></svg>', PLUS = '<svg viewBox="0 0 20 20" stroke="#10233c" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>', X = '<div class="xx"><button class="x" data-x aria-label="Close"><svg viewBox="0 0 20 20" stroke="#10233c" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>';
 let cur = byT('Video'), goal = null, also = [], miss = '', all = false, find = '', kind = 'all', sort = 'order', limb = -1, wide = !small();
 let roadLen;
