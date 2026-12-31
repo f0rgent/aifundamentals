@@ -1,7 +1,7 @@
 {
 // ---- follow step. The first FREE lessons of a course are open (0 = the step comes before lesson 1); everything after them, and all skills, need the follow button. It does not check the follow.
 // Lessons, prompts and install commands live in kit.js, which is loaded only after that, so removing the window opens nothing.
-const GATE = true, FREE = 0, WAIT = 10; // WAIT = seconds from the follow button to the question
+const GATE = true, FREE = 0, WAIT = 10, LINK = true; // LINK = after the follow, also ask for a link to a @f0rgent post; WAIT = seconds from the follow button to the question
 const $ = id => document.getElementById(id), T = window.TREE, B = T.branches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -145,8 +145,8 @@ function learn(i) {
 function need(fn, what, i) { if (!open && !(what === 'lesson' && i < FREE)) return gate(fn, what, i); kit().then(fn, () => say('Could not load the lessons. Check your connection and try again')) }
 function gate(fn, what, i) {
   lock = false; after = fn; const s = what === 'skills', w = what === 'quick', q = w && T.quick[nowT], qb = w && byT(nowT);
-  show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. The follow is all I ask.</p><div id="fs"></div></div>`);
-  D.querySelector('.xx').style.display = 'none'; lock = true; ask('start'); if (went) { run(); count() }
+  show(`<div class="hd">${artSvg(s ? 'box' : w ? (qb ? qb.art[0] : 'tv') : cur.art[i + 1])}<div><p>${s ? 'Skills and tools' : w ? esc(qb ? qb.c.name : 'A result now') : `${esc(cur.c.name)}, lesson ${i + 1} of 6`}</p><h2>${s ? 'Take skills for your AI' : w ? esc(q[1]) : esc(cur.c.t[i])}</h2></div></div><div class="bd"><p style="font-size:19px;font-weight:700">Follow @f0rgent on X to open the ${w ? 'prompt and the lessons' : s ? 'lessons and skills' : 'lessons'}.</p><p class="mu">It is all free: ${LESSONS} lessons, tests for each one, and ${T.total.toLocaleString('en-US')} skills and tools. ${LINK ? '' : 'The follow is all I ask.'}</p><div id="fs"></div></div>`);
+  D.querySelector('.xx').style.display = 'none'; lock = true; ask('start'); if (went && went.yes && LINK) ask('link'); else if (went) { run(); count() }
 }
 function hold() { if (!lock || (D.isConnected && D.open)) return; if (!D.isConnected) { D.removeAttribute('open'); document.body.append(D) } D.open || D.showModal() }
 D.addEventListener('cancel', e => { if (lock) e.preventDefault() }); D.addEventListener('close', hold);
@@ -156,25 +156,30 @@ let went = load('skilltree.went', null), said = '', tick = 0; if (!went || typeo
 const away = () => document.hidden || !document.hasFocus();
 const SAY = { start: '', wait: 'Almost there. Stay here for a moment.', no: 'Then follow @f0rgent first. The lessons open after that.' };
 function ask(k) { // the site cannot see the follow, so it asks
-  said = k; const f = $('fs'); if (!f) return; const m = k === 'sure' ? 'Did you follow @f0rgent?' : SAY[k] || '';
+  said = k; const f = $('fs'); if (!f) return;
+  if (k === 'link') { for (const e of f.parentNode.children) e.hidden = e !== f;
+    f.innerHTML = `<p style="font-weight:700;font-size:19px">Last step: copy a post link from X</p><ol class="how"><li>Open any <a href="https://x.com/f0rgent" target="_blank" rel="noopener">@f0rgent</a> post.</li><li>Tap <b>Share</b>, then <b>Copy link</b>.</li><li>Come back here and paste it.</li></ol><div class="row"><a class="btn" style="flex:1" href="https://x.com/f0rgent" target="_blank" rel="noopener">Open @f0rgent on X</a></div><label for="pl" style="display:block;margin:18px 0 8px;font-weight:600">Paste the post link</label><div style="display:flex"><input id="pl" type="url" inputmode="url" autocomplete="off" maxlength="300" aria-describedby="fm" placeholder="https://x.com/f0rgent/status/..."></div><div class="row" style="margin-top:12px"><button class="go" style="flex:1" data-pl>Open the lessons</button></div><p class="mu" role="status" id="fm" style="margin-top:12px">It must be a link to one @f0rgent post, not to the profile or another account.</p>`; f.querySelector('a').focus({ preventScroll: true }); $('pl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); link() } }; return }
+  const m = k === 'sure' ? 'Did you follow @f0rgent?' : SAY[k] || '';
   f.innerHTML = `<p role="status" id="fm" style="font-weight:700;font-size:19px;margin-top:14px">${m}</p><div class="row">` + (k === 'sure' ? '<button class="go" style="flex:1" data-yes>Yes, open</button><button class="btn" style="flex:1" data-no>Not yet</button>'
     : `<a class="go" style="flex:1" data-follow href="https://x.com/intent/follow?screen_name=f0rgent" target="_blank" rel="noopener">${k && k !== 'start' ? 'Open X and follow' : 'Follow @f0rgent'}</a>`) + '</div>'; f.querySelector('a,button').focus({ preventScroll: true });
 }
 function count(e) { // once the visitor has been on X the clock never stops or restarts, here or there
-  if (!went || open) return; if (!went.seen && (away() || (e && e.type === 'pagehide'))) { went.seen = true; save('skilltree.went', went) }
+  if (!went || open || said === 'link') return; if (!went.seen && (away() || (e && e.type === 'pagehide'))) { went.seen = true; save('skilltree.went', went) }
   const s = Math.abs(Date.now() - went.at) / 1000;
   if (s >= (went.seen ? WAIT : WAIT * 2)) { stop(); if (said !== 'sure') ask('sure') } // some in-app browsers never tell that the visitor left: ask a little later
   else if ((went.seen || s >= WAIT) && !away() && said !== 'wait') ask('wait');
 }
 const stop = () => { clearInterval(tick); tick = 0 }, run = () => { tick = tick || setInterval(count, 250) };
 for (const n of ['blur', 'focus', 'pagehide', 'pageshow']) addEventListener(n, count); document.addEventListener('visibilitychange', count);
+const isPost = v => /^(https?:\/\/)?((www|mobile)\.)?(x|twitter)\.com\/f0rgent\/status\/\d{5,25}(?!\d)([/?#]\S*)?$/i.test(v.trim()); // only the shape of the link: the site cannot ask X
+function link() { const v = $('pl').value; if (isPost(v)) return unlock(); $('fm').style.cssText = 'margin-top:12px;font-weight:700;color:var(--ink)'; $('fm').textContent = !v.trim() ? 'Paste the link first.' : /(x|twitter)\.com\/f0rgent\/?([?#]|$)/i.test(v) ? 'That is the profile. Open one post and copy its link.' : 'That is not a link to a @f0rgent post. Try another one.'; $('pl').focus() }
 function follow() { if (!went) { went = { at: Date.now(), seen: false }; save('skilltree.went', went) } run() }
 function unlock() { open = true; lock = false; save('skilltree.open', true); const x = D.querySelector('.xx'); if (x) x.style.display = ''; kit().then(list, () => {}); need(after || (() => D.close())) }
 D.onclick = e => {
   if (e.target === D) return lock || D.close(); const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if ('qc' in d || d.qa) { const n = nowT; if (!open || !K) { e.preventDefault(); return need(() => now(n), 'quick') } if (d.qa) t.href = chat(d.qa, quick()); return copy(quick(), d.qa === 'gemini' ? 'Prompt copied. Paste it into Gemini' : 'Prompt copied. Paste it into any AI chat') }
   if ('les1' in d) { const b = byT(nowT); if (cur !== b) go(b); return lesson(next(b)) } if (d.pace) return plan(d.pace);
-  if ('x' in d) D.close(); else if ('follow' in d) follow(); else if ('yes' in d) unlock(); else if ('no' in d) { stop(); went = null; save('skilltree.went', null); ask('no') }
+  if ('x' in d) D.close(); else if ('follow' in d) follow(); else if ('yes' in d) { if (!LINK) return unlock(); went = { ...(went || { at: 0, seen: true }), yes: true }; save('skilltree.went', went); ask('link') } else if ('pl' in d) link(); else if ('no' in d) { stop(); went = null; save('skilltree.went', null); ask('no') }
   else if ('cl' in d || 'also' in d) { copy(K.lessonPrompt(cur.c, shown, me), 'cl' in d ? 'Lesson copied. Paste it into any AI chat' : d.also === 'gemini' ? 'Lesson copied. Paste it into Gemini' : 'Lesson copied too, in case the chat opens empty') }
   else if ('ok' in d) learn(shown); else if (d.nx) lesson(+d.nx); else if ('test' in d) copy(K.testPrompt(cur.c, shown, me), 'Test copied. Paste it into any AI chat');
   else if (d.b) { D.close(); go(B[d.b], { top: true }) } else if ('share' in d) share(); else if ('allc' in d) copy($('cmd').textContent, 'Install list copied');
