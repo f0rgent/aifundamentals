@@ -1,7 +1,7 @@
 {
 // ---- follow step. The first FREE lessons of a course are open (0 = the step comes before lesson 1); everything after them, and all skills, need the follow button. It does not check the follow.
 // Lessons, prompts and install commands live in kit.js, which is loaded only after that, so removing the window opens nothing.
-const POST = 'https://x.com/f0rgent/status/2138953329027731833'; // the post that the link step opens; a link to any @f0rgent post is accepted
+const POST = 'https://x.com/f0rgent/status/2138956428853354655'; // the post that the link step opens; a link to any @f0rgent post is accepted
 const GATE = true, FREE = 0, WAIT = 10, LINK = true; // LINK = after the follow, also ask for a link to a @f0rgent post; WAIT = seconds from the follow button to the question
 const $ = id => document.getElementById(id), T = window.TREE, B = T.branches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
